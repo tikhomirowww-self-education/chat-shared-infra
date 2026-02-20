@@ -1,14 +1,28 @@
-# Welcome to your CDK TypeScript project
+# Shared Infra (contract)
 
-This is a blank project for CDK development with TypeScript.
+This stack stores shared deployment contract values in SSM Parameter Store.
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+## What it owns
 
-## Useful commands
+- App domain
+- Hosted zone id/domain
+- CloudFront certificate ARN (must be in `us-east-1`)
+- ALB certificate ARN (regional)
 
-* `npm run build`   compile typescript to js
-* `npm run watch`   watch for changes and compile
-* `npm run test`    perform the jest unit tests
-* `npx cdk deploy`  deploy this stack to your default AWS account/region
-* `npx cdk diff`    compare deployed stack with current state
-* `npx cdk synth`   emits the synthesized CloudFormation template
+## Deploy
+
+```bash
+cd infra
+npm install
+
+APP_DOMAIN=aws-test-project.site \
+HOSTED_ZONE_ID=Z01964622LZTT5X57494Z \
+HOSTED_ZONE_DOMAIN=aws-test-project.site \
+CLOUDFRONT_CERTIFICATE_ARN=arn:aws:acm:us-east-1:... \
+ALB_CERTIFICATE_ARN=arn:aws:acm:eu-central-1:... \
+npx cdk deploy ChatSharedConfigStack
+```
+
+Optional:
+
+- `PARAMETER_PREFIX` (default: `/chatapp`)
