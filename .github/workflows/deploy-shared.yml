@@ -2,8 +2,21 @@ name: Deploy Shared Infra
 
 on:
   workflow_dispatch:
+    inputs:
+      target_environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        default: prod
+        options:
+          - dev
+          - staging
+          - prod
   push:
-    branches: [main]
+    branches:
+      - main
+      - develop
+      - feature/**
     paths:
       - ".github/workflows/**"
       - "bin/**"
@@ -11,6 +24,7 @@ on:
       - "cdk.json"
       - "package.json"
       - "package-lock.json"
+      - "README.md"
 
 permissions:
   id-token: write
@@ -18,7 +32,12 @@ permissions:
 
 jobs:
   deploy:
+    name: Deploy Shared Stack
     runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || (github.ref_name == 'main' && 'prod' || github.ref_name == 'develop' && 'staging' || 'dev') }}
+    concurrency:
+      group: shared-${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || (github.ref_name == 'main' && 'prod' || github.ref_name == 'develop' && 'staging' || 'dev') }}
+      cancel-in-progress: false
     env:
       AWS_REGION: eu-central-1
       APP_DOMAIN: ${{ vars.APP_DOMAIN }}
